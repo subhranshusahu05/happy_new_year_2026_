@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy New Year 2026 - Fireworks Show</title>
+    <style>
+        /* * RESET & CORE LAYOUT 
+         */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation; /* Improves touch response */
+        }
+
+        body {
+            background: #020204; /* Deep Night Sky */
+            background: linear-gradient(to bottom, #020204 0%, #0a0a2a 30%, #020204 100%);
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        /* * CANVAS (FIREWORKS)
+         */
+        canvas {
+            display: block;
+            cursor: pointer;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* * COUNTDOWN TIMER 
+         */
+        #countdown-timer {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .timer-container {
+            display: inline-flex;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 15px 25px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.7),
+                        0 0 25px rgba(255, 215, 0, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: timerFloat 3s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timer-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            animation: timerShine 3s infinite;
+        }
+
+        .timer-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 12px;
+            min-width: 80px;
+            position: relative;
+        }
+
+        .timer-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.9),
+                         0 0 30px rgba(255, 215, 0, 0.5);
+            line-height: 1;
+            margin-bottom: 8px;
+            animation: timerPulse 1.5s infinite alternate;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-label {
+            font-size: 0.9rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .timer-separator {
+            font-size: 2.5rem;
+            color: #ffd700;
+            margin: 0 5px;
+            line-height: 1.2;
+            opacity: 0.8;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+
+        /* * TEXT CONTENT OVERLAY 
+         */
+        #content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 90%;
+            z-index: 2;
+            pointer-events: none; /* Let clicks pass through to canvas */
+            opacity: 0; /* Hidden initially */
+            transition: opacity 2s ease-in-out, transform 2s ease-out;
+            margin-top: 20px; /* Slight offset for animation */
+        }
+
+        #content.visible {
+            opacity: 1;
+            transform: translate(-50%, -55%); /* Float up slightly */
+        }
+
+        /* * TYPOGRAPHY 
+         */
+        h1 {
+            font-size: clamp(2.2rem, 8vw, 5.5rem); /* Responsive font sizing */
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            
+            /* Enhanced Gold/Neon Gradient Text */
+            background: linear-gradient(to bottom, #fff 0%, #ffd700 30%, #ff8c00 60%, #ff4500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            
+            /* Glow Effect */
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.7),
+                         0 0 30px rgba(255, 140, 0, 0.5),
+                         0 0 45px rgba(255, 69, 0, 0.3);
+            
+            animation: glow 2s infinite alternate;
+            position: relative;
+            padding: 20px;
+        }
+
+        h1::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 215, 0, 0.1) 50%, transparent 70%);
+            transform: translateX(-100%);
+            animation: textShine 4s infinite;
+        }
+
+        p.quote {
+            font-size: clamp(1.1rem, 4.5vw, 1.7rem);
+            color: #e0e0ff;
+            font-style: italic;
+            font-weight: 300;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9),
+                         0 0 10px rgba(0, 243, 255, 0.3);
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+
+        /* * HINT TEXT (Tap to start)
+         */
+        #hint {
+            position: absolute;
+            bottom: 40px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            pointer-events: none;
+            animation: hintPulse 2.5s infinite;
+            z-index: 2;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        #hint.hidden {
+            display: none;
+        }
+
+        /* * NEW YEAR MESSAGE (when countdown reaches zero)
+         */
+        #new-year-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            text-align: center;
+            z-index: 4;
+            pointer-events: none;
+            width: 95%;
+            max-width: 800px;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        #new-year-message.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            animation: messageCelebration 2.5s ease-out;
+        }
+
+        .celebration-text {
+            font-size: clamp(3rem, 12vw, 5rem);
+            font-weight: 900;
+            color: #ffd700;
+            margin-bottom: 30px;
+            text-shadow: 0 0 25px rgba(255, 215, 0, 0.9),
+                         0 0 50px rgba(255, 140, 0, 0.7),
+                         0 0 75px rgba(255, 69, 0, 0.5);
+            animation: celebrationGlow 1.2s infinite alternate;
+            background: linear-gradient(to right, #ffd700, #ff8c00, #ff4500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 20px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        /* * ANIMATIONS 
+         */
+        @keyframes glow {
+            0% { 
+                filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.3))
+                       drop-shadow(0 0 10px rgba(255, 140, 0, 0.2));
+            }
+            100% { 
+                filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.7))
+                       drop-shadow(0 0 30px rgba(255, 140, 0, 0.5))
+                       drop-shadow(0 0 45px rgba(255, 69, 0, 0.3));
+            }
+        }
+
+        @keyframes hintPulse {
+            0% { 
+                opacity: 0.4;
+                transform: translateY(0);
+            }
+            50% { 
+                opacity: 1;
+                transform: translateY(-5px);
+                text-shadow: 0 0 15px rgba(255, 215, 0, 0.8),
+                             0 0 25px rgba(255, 215, 0, 0.4);
+            }
+            100% { 
+                opacity: 0.4;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes timerFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-8px) rotate(0.5deg); }
+            66% { transform: translateY(-4px) rotate(-0.5deg); }
+        }
+
+        @keyframes timerPulse {
+            0% { 
+                text-shadow: 0 0 15px rgba(255, 215, 0, 0.9),
+                             0 0 30px rgba(255, 215, 0, 0.5);
+                transform: scale(1);
+            }
+            100% { 
+                text-shadow: 0 0 20px rgba(255, 215, 0, 1),
+                             0 0 40px rgba(255, 215, 0, 0.7),
+                             0 0 60px rgba(255, 215, 0, 0.4);
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes timerShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+
+        @keyframes timerBounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-15px);}
+            60% {transform: translateY(-7px);}
+        }
+
+        @keyframes messageCelebration {
+            0% { 
+                transform: translate(-50%, -50%) scale(0) rotate(-20deg);
+                opacity: 0;
+            }
+            60% { 
+                transform: translate(-50%, -50%) scale(1.15) rotate(5deg);
+                opacity: 1;
+            }
+            80% { 
+                transform: translate(-50%, -50%) scale(0.95) rotate(-2deg);
+            }
+            100% { 
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes celebrationGlow {
+            0% { 
+                text-shadow: 0 0 15px #ffd700,
+                             0 0 30px #ff8c00;
+            }
+            100% { 
+                text-shadow: 0 0 25px #ffd700,
+                             0 0 50px #ff8c00,
+                             0 0 75px #ff4500,
+                             0 0 100px #ff0000;
+            }
+        }
+
+        @keyframes textShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+
+        /* * RESPONSIVE DESIGN
+         */
+        @media (max-width: 768px) {
+            .timer-container {
+                padding: 12px 20px;
+                border-radius: 15px;
+            }
+            
+            .timer-unit {
+                margin: 0 8px;
+                min-width: 65px;
+            }
+            
+            .timer-value {
+                font-size: 2.2rem;
+            }
+            
+            .timer-label {
+                font-size: 0.8rem;
+            }
+            
+            .timer-separator {
+                font-size: 1.8rem;
+            }
+            
+            #countdown-timer {
+                top: 15px;
+            }
+            
+            h1 {
+                padding: 15px;
+            }
+            
+            #hint {
+                bottom: 30px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .timer-container {
+                padding: 10px 15px;
+            }
+            
+            .timer-unit {
+                margin: 0 5px;
+                min-width: 55px;
+            }
+            
+            .timer-value {
+                font-size: 1.8rem;
+            }
+            
+            .timer-label {
+                font-size: 0.7rem;
+                letter-spacing: 1px;
+            }
+            
+            .timer-separator {
+                font-size: 1.5rem;
+            }
+            
+            .celebration-text {
+                font-size: 2.5rem;
+                padding: 15px;
+            }
+            
+            #hint {
+                bottom: 25px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* * FIREWORK TYPES INDICATOR */
+        #firework-types {
+            position: absolute;
+            bottom: 100px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 2;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <!-- Countdown Timer -->
+    <div id="countdown-timer">
+        <div class="timer-container">
+            <div class="timer-unit">
+                <div class="timer-value" id="days">00</div>
+                <div class="timer-label">Days</div>
+            </div>
+            <div class="timer-separator">:</div>
+            <div class="timer-unit">
+                <div class="timer-value" id="hours">00</div>
+                <div class="timer-label">Hours</div>
+            </div>
+            <div class="timer-separator">:</div>
+            <div class="timer-unit">
+                <div class="timer-value" id="minutes">00</div>
+                <div class="timer-label">Minutes</div>
+            </div>
+            <div class="timer-separator">:</div>
+            <div class="timer-unit">
+                <div class="timer-value" id="seconds">00</div>
+                <div class="timer-label">Seconds</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Year Message (shown when countdown reaches zero) -->
+    <div id="new-year-message">
+        <div class="celebration-text">🎉 HAPPY NEW YEAR 2026! 🎉</div>
+    </div>
+
+    <div id="content">
+        <h1>🎆💖 ଶୁଭ ନବବର୍ଷ ୨୦୨୬ 💖🎆</h1>
+        <p class="quote">"ପ୍ରତ୍ୟେକ ନୂତନ ବର୍ଷ ନୂଆ ସୁଯୋଗ ଆଣିଥାଏ। 2026 କୁ ଆପଣଙ୍କର ସର୍ବୋତ୍ତମ ବର୍ଷ କରନ୍ତୁ!."</p>
+    </div>
+
+    <div id="hint">Tap or click anywhere for spectacular fireworks!</div>
+    <div id="firework-types">Multiple firework types: Tap for variety!</div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const contentDiv = document.getElementById('content');
+        const hintDiv = document.getElementById('hint');
+        const newYearMessage = document.getElementById('new-year-message');
+        
+        // Timer elements
+        const daysElement = document.getElementById('days');
+        const hoursElement = document.getElementById('hours');
+        const minutesElement = document.getElementById('minutes');
+        const secondsElement = document.getElementById('seconds');
+        
+        let cw = window.innerWidth;
+        let ch = window.innerHeight;
+        
+        // Arrays to store active objects
+        let fireworks = [];
+        let particles = [];
+        let trails = [];
+        
+        // State
+        let hasCelebrated = false; // To trigger text only once
+        let countdownActive = true; // To control countdown
+        
+        // Firework types
+        const FIREWORK_TYPES = {
+            STANDARD: 'standard',
+            WILLOW: 'willow',
+            PEONY: 'peony',
+            RING: 'ring',
+            CROSSETTE: 'crossette',
+            COMET: 'comet',
+            MULTI: 'multi'
+        };
+        
+        // New Year Date - January 1, 2026
+        const newYearDate = new Date('January 1, 2026 00:00:00').getTime();
+        
+        // Set canvas size
+        function resizeCanvas() {
+            cw = window.innerWidth;
+            ch = window.innerHeight;
+            canvas.width = cw;
+            canvas.height = ch;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // --- COUNTDOWN TIMER FUNCTIONS ---
+        function updateCountdown() {
+            if (!countdownActive) return;
+            
+            const now = new Date().getTime();
+            const timeLeft = newYearDate - now;
+            
+            // If New Year has arrived
+            if (timeLeft <= 0) {
+                countdownActive = false;
+                daysElement.textContent = '00';
+                hoursElement.textContent = '00';
+                minutesElement.textContent = '00';
+                secondsElement.textContent = '00';
+                
+                // Show celebration message
+                newYearMessage.classList.add('active');
+                
+                // Launch massive celebration fireworks
+                launchMassiveCelebration();
+                
+                return;
+            }
+            
+            // Calculate days, hours, minutes, seconds
+            const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            
+            // Update display with animation
+            updateTimerElement(daysElement, days);
+            updateTimerElement(hoursElement, hours);
+            updateTimerElement(minutesElement, minutes);
+            updateTimerElement(secondsElement, seconds);
+            
+            // Animate the seconds element
+            animateSeconds();
+        }
+        
+        function updateTimerElement(element, value) {
+            const formattedValue = value.toString().padStart(2, '0');
+            if (element.textContent !== formattedValue) {
+                // Add bounce animation when value changes
+                element.style.animation = 'none';
+                setTimeout(() => {
+                    element.style.animation = 'timerPulse 1.5s infinite alternate, timerBounce 0.6s';
+                }, 10);
+                element.textContent = formattedValue;
+            }
+        }
+        
+        function animateSeconds() {
+            secondsElement.style.transform = 'scale(1.15)';
+            setTimeout(() => {
+                secondsElement.style.transform = 'scale(1)';
+            }, 600);
+        }
+        
+        function launchMassiveCelebration() {
+            // Launch multiple fireworks for celebration
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const randomX = Math.random() * cw;
+                    const randomY = Math.random() * ch / 2;
+                    const type = getRandomFireworkType();
+                    createFirework(cw/2, ch, randomX, randomY, type);
+                }, i * 150);
+            }
+            
+            // Continue celebration with random fireworks
+            const celebrationInterval = setInterval(() => {
+                if (!countdownActive) {
+                    if (Math.random() > 0.5) {
+                        const randomX = Math.random() * cw;
+                        const randomY = Math.random() * ch / 2;
+                        const type = getRandomFireworkType();
+                        createFirework(cw/2, ch, randomX, randomY, type);
+                    }
+                } else {
+                    clearInterval(celebrationInterval);
+                }
+            }, 800);
+        }
+        
+        // Start countdown timer
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Initial call
+
+        // --- FIREWORKS ENHANCEMENTS ---
+        function getRandomFireworkType() {
+            const types = Object.values(FIREWORK_TYPES);
+            return types[Math.floor(Math.random() * types.length)];
+        }
+        
+        function getRandomColor() {
+            const colors = [
+                {hue: 0, saturation: 100},    // Red
+                {hue: 30, saturation: 100},   // Orange
+                {hue: 60, saturation: 100},   // Yellow
+                {hue: 120, saturation: 100},  // Green
+                {hue: 180, saturation: 100},  // Cyan
+                {hue: 240, saturation: 100},  // Blue
+                {hue: 270, saturation: 100},  // Purple
+                {hue: 300, saturation: 100},  // Pink
+                {hue: 330, saturation: 100}   // Magenta
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // --- UTILITIES ---
+        function random(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        // Calculate distance between two points
+        function calculateDistance(p1x, p1y, p2x, p2y) {
+            let xDistance = p1x - p2x;
+            let yDistance = p1y - p2y;
+            return Math.sqrt(Math.pow(xDistance, 2) + Math.pow(yDistance, 2));
+        }
+
+        // --- ENHANCED CLASSES ---
+
+        /**
+         * Enhanced Rocket with multiple types
+         */
+        class EnhancedFirework {
+            constructor(sx, sy, tx, ty, type = FIREWORK_TYPES.STANDARD) {
+                this.x = sx;
+                this.y = sy;
+                this.sx = sx;
+                this.sy = sy;
+                this.tx = tx;
+                this.ty = ty;
+                this.type = type;
+                
+                this.distanceToTarget = calculateDistance(sx, sy, tx, ty);
+                this.distanceTraveled = 0;
+                
+                this.coordinates = [];
+                this.coordinateCount = 5;
+                while(this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                
+                this.angle = Math.atan2(ty - sy, tx - sx);
+                this.speed = 2.5;
+                this.acceleration = 1.08;
+                this.brightness = random(70, 90);
+                this.targetRadius = 1;
+                
+                // Color based on type
+                const color = getRandomColor();
+                this.hue = color.hue;
+                this.saturation = color.saturation;
+                
+                // Trail effect
+                this.trailLength = 15;
+                this.trail = [];
+            }
+
+            update(index) {
+                // Add to trail
+                this.trail.push({x: this.x, y: this.y, opacity: 1});
+                if (this.trail.length > this.trailLength) {
+                    this.trail.shift();
+                }
+                
+                // Fade trail
+                this.trail.forEach(point => point.opacity *= 0.85);
+
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+
+                this.speed *= this.acceleration;
+                
+                let vx = Math.cos(this.angle) * this.speed;
+                let vy = Math.sin(this.angle) * this.speed;
+                
+                this.distanceTraveled = calculateDistance(this.sx, this.sy, this.x + vx, this.y + vy);
+                
+                if(this.distanceTraveled >= this.distanceToTarget) {
+                    // Create explosion based on type
+                    this.explode();
+                    fireworks.splice(index, 1);
+                    
+                    // Trigger UI Text reveal on first explosion
+                    if(!hasCelebrated && countdownActive) {
+                        hasCelebrated = true;
+                        setTimeout(() => {
+                            contentDiv.classList.add('visible');
+                            hintDiv.classList.add('hidden');
+                        }, 300);
+                    }
+                } else {
+                    this.x += vx;
+                    this.y += vy;
+                }
+            }
+            
+            explode() {
+                switch(this.type) {
+                    case FIREWORK_TYPES.WILLOW:
+                        createWillowParticles(this.tx, this.ty, this.hue, this.saturation);
+                        break;
+                    case FIREWORK_TYPES.PEONY:
+                        createPeonyParticles(this.tx, this.ty, this.hue, this.saturation);
+                        break;
+                    case FIREWORK_TYPES.RING:
+                        createRingParticles(this.tx, this.ty, this.hue, this.saturation);
+                        break;
+                    case FIREWORK_TYPES.CROSSETTE:
+                        createCrossetteParticles(this.tx, this.ty, this.hue, this.saturation);
+                        break;
+                    case FIREWORK_TYPES.COMET:
+                        createCometParticles(this.tx, this.ty, this.hue, this.saturation);
+                        break;
+                    case FIREWORK_TYPES.MULTI:
+                        createMultiExplosion(this.tx, this.ty);
+                        break;
+                    default: // STANDARD
+                        createStandardParticles(this.tx, this.ty, this.hue, this.saturation);
+                }
+            }
+
+            draw() {
+                // Draw trail
+                for (let i = 0; i < this.trail.length; i++) {
+                    const point = this.trail[i];
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 2 * (i / this.trail.length), 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${this.hue}, ${this.saturation}%, ${this.brightness}%, ${point.opacity * 0.7})`;
+                    ctx.fill();
+                }
+                
+                // Draw rocket
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = `hsl(${this.hue}, ${this.saturation}%, ${this.brightness}%)`;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                // Draw rocket head
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = `hsl(${this.hue}, ${this.saturation}%, 95%)`;
+                ctx.fill();
+                
+                // Draw fire
+                ctx.beginPath();
+                ctx.arc(this.x, this.y + 8, 6, Math.PI, 0);
+                ctx.fillStyle = `hsla(${this.hue - 20}, ${this.saturation}%, 70%, 0.8)`;
+                ctx.fill();
+            }
+        }
+
+        /**
+         * Enhanced Particle with more properties
+         */
+        class EnhancedParticle {
+            constructor(x, y, hue, saturation, type = 'standard') {
+                this.x = x;
+                this.y = y;
+                this.hue = hue || random(0, 360);
+                this.saturation = saturation || 100;
+                this.type = type;
+                
+                this.coordinates = [];
+                this.coordinateCount = 3;
+                while(this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                
+                this.angle = random(0, Math.PI * 2);
+                this.speed = random(1, 15);
+                
+                this.friction = 0.92;
+                this.gravity = 0.3;
+                
+                this.brightness = random(60, 90);
+                this.alpha = 1;
+                this.decay = random(0.01, 0.025);
+                
+                // Size and shape
+                this.size = random(2, 8);
+                this.shape = Math.random() > 0.5 ? 'circle' : 'star';
+            }
+
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                
+                this.speed *= this.friction;
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed + this.gravity;
+                
+                this.alpha -= this.decay;
+                
+                if(this.alpha <= this.decay) {
+                    particles.splice(index, 1);
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                
+                if (this.shape === 'circle') {
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${this.hue}, ${this.saturation}%, ${this.brightness}%, ${this.alpha})`;
+                    ctx.fill();
+                } else {
+                    // Star shape
+                    const spikes = 5;
+                    const outerRadius = this.size;
+                    const innerRadius = this.size / 2;
+                    let rotation = Math.PI / 2 * 3;
+                    let x = this.x;
+                    let y = this.y;
+                    let step = Math.PI / spikes;
+
+                    ctx.moveTo(this.x, this.y - outerRadius);
+                    for (let i = 0; i < spikes; i++) {
+                        x = this.x + Math.cos(rotation) * outerRadius;
+                        y = this.y + Math.sin(rotation) * outerRadius;
+                        ctx.lineTo(x, y);
+                        rotation += step;
+
+                        x = this.x + Math.cos(rotation) * innerRadius;
+                        y = this.y + Math.sin(rotation) * innerRadius;
+                        ctx.lineTo(x, y);
+                        rotation += step;
+                    }
+                    ctx.lineTo(this.x, this.y - outerRadius);
+                    ctx.closePath();
+                    ctx.fillStyle = `hsla(${this.hue}, ${this.saturation}%, ${this.brightness}%, ${this.alpha})`;
+                    ctx.fill();
+                }
+                
+                // Glow effect
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, ${this.saturation}%, ${this.brightness}%, ${this.alpha * 0.3})`;
+                ctx.fill();
+            }
+        }
+
+        // --- PARTICLE CREATION FUNCTIONS ---
+        function createStandardParticles(x, y, hue, saturation) {
+            const particleCount = 80;
+            for(let i = 0; i < particleCount; i++) {
+                particles.push(new EnhancedParticle(x, y, hue, saturation, 'standard'));
+            }
+        }
+        
+        function createWillowParticles(x, y, hue, saturation) {
+            const particleCount = 60;
+            for(let i = 0; i < particleCount; i++) {
+                const particle = new EnhancedParticle(x, y, hue, saturation, 'willow');
+                particle.gravity = 0.5;
+                particle.friction = 0.96;
+                particle.speed = random(1, 8);
+                particle.size = random(1, 4);
+                particle.shape = 'circle';
+                particles.push(particle);
+            }
+        }
+        
+        function createPeonyParticles(x, y, hue, saturation) {
+            const particleCount = 120;
+            for(let i = 0; i < particleCount; i++) {
+                const particle = new EnhancedParticle(x, y, hue, saturation, 'peony');
+                particle.size = random(3, 10);
+                particle.speed = random(2, 20);
+                particles.push(particle);
+            }
+        }
+        
+        function createRingParticles(x, y, hue, saturation) {
+            const rings = 3;
+            const particlesPerRing = 30;
+            
+            for(let ring = 0; ring < rings; ring++) {
+                const radius = 20 + ring * 40;
+                const ringHue = (hue + ring * 40) % 360;
+                
+                for(let i = 0; i < particlesPerRing; i++) {
+                    const angle = (i / particlesPerRing) * Math.PI * 2;
+                    const px = x + Math.cos(angle) * radius;
+                    const py = y + Math.sin(angle) * radius;
+                    
+                    const particle = new EnhancedParticle(px, py, ringHue, saturation, 'ring');
+                    particle.angle = angle + Math.PI / 2;
+                    particle.speed = 0.5;
+                    particle.friction = 0.98;
+                    particle.gravity = 0;
+                    particle.size = 3;
+                    particles.push(particle);
+                }
+            }
+        }
+        
+        function createCrossetteParticles(x, y, hue, saturation) {
+            const clusters = 8;
+            for(let cluster = 0; cluster < clusters; cluster++) {
+                const angle = (cluster / clusters) * Math.PI * 2;
+                const distance = random(10, 30);
+                const cx = x + Math.cos(angle) * distance;
+                const cy = y + Math.sin(angle) * distance;
+                
+                // Each cluster has its own mini-explosion
+                setTimeout(() => {
+                    for(let i = 0; i < 15; i++) {
+                        const particle = new EnhancedParticle(cx, cy, hue, saturation, 'crossette');
+                        particles.push(particle);
+                    }
+                }, cluster * 50);
+            }
+        }
+        
+        function createCometParticles(x, y, hue, saturation) {
+            const particleCount = 40;
+            for(let i = 0; i < particleCount; i++) {
+                const particle = new EnhancedParticle(x, y, hue, saturation, 'comet');
+                particle.speed = random(5, 25);
+                particle.friction = 0.97;
+                particle.gravity = 0.1;
+                particle.size = random(2, 6);
+                particles.push(particle);
+            }
+        }
+        
+        function createMultiExplosion(x, y) {
+            // Create multiple explosions in quick succession
+            const explosionCount = 5;
+            for(let i = 0; i < explosionCount; i++) {
+                setTimeout(() => {
+                    const type = getRandomFireworkType();
+                    switch(type) {
+                        case FIREWORK_TYPES.WILLOW:
+                            createWillowParticles(x + random(-50, 50), y + random(-50, 50), random(0, 360), 100);
+                            break;
+                        case FIREWORK_TYPES.PEONY:
+                            createPeonyParticles(x + random(-30, 30), y + random(-30, 30), random(0, 360), 100);
+                            break;
+                        default:
+                            createStandardParticles(x + random(-20, 20), y + random(-20, 20), random(0, 360), 100);
+                    }
+                }, i * 150);
+            }
+        }
+        
+        // --- FIREWORK CREATION ---
+        function createFirework(sx, sy, tx, ty, type) {
+            fireworks.push(new EnhancedFirework(sx, sy, tx, ty, type));
+        }
+        
+        function launchMultipleFireworks(e) {
+            e.preventDefault(); // Prevent standard touch actions like zoom
+            
+            let targetX, targetY;
+            
+            if(e.type === 'touchstart') {
+                targetX = e.touches[0].clientX;
+                targetY = e.touches[0].clientY;
+            } else {
+                targetX = e.clientX;
+                targetY = e.clientY;
+            }
+            
+            // Launch multiple fireworks from different positions
+            const fireworkCount = Math.floor(random(3, 7)); // 3 to 6 fireworks
+            
+            for(let i = 0; i < fireworkCount; i++) {
+                setTimeout(() => {
+                    // Vary the launch position slightly
+                    const startX = (cw / 2) + random(-100, 100);
+                    const startY = ch;
+                    
+                    // Vary the target slightly
+                    const fireworkTargetX = targetX + random(-50, 50);
+                    const fireworkTargetY = targetY + random(-30, 30);
+                    
+                    // Random type
+                    const type = getRandomFireworkType();
+                    
+                    createFirework(startX, startY, fireworkTargetX, fireworkTargetY, type);
+                }, i * 100);
+            }
+        }
+
+        // --- ANIMATION LOOP ---
+        function loop() {
+            requestAnimationFrame(loop);
+            
+            // Create trail effect
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'; // Slightly more transparent for smoother trails
+            ctx.fillRect(0, 0, cw, ch);
+            
+            // Change composite operation back to lighter to make fireworks glow
+            ctx.globalCompositeOperation = 'lighter';
+            
+            // Update and draw fireworks
+            let i = fireworks.length;
+            while(i--) {
+                fireworks[i].draw();
+                fireworks[i].update(i);
+            }
+            
+            // Update and draw particles
+            let j = particles.length;
+            while(j--) {
+                particles[j].draw();
+                particles[j].update(j);
+            }
+        }
+
+        // --- INTERACTION ---
+        canvas.addEventListener('mousedown', launchMultipleFireworks);
+        canvas.addEventListener('touchstart', launchMultipleFireworks, { passive: false });
+
+        // Auto launch demo fireworks
+        setTimeout(() => {
+            if(!hasCelebrated && fireworks.length === 0 && countdownActive) {
+                // Launch a few initial fireworks
+                for(let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        const randomX = cw/2 + random(-100, 100);
+                        const randomY = ch/3 + random(-50, 50);
+                        const type = getRandomFireworkType();
+                        createFirework(cw/2, ch, randomX, randomY, type);
+                    }, i * 500);
+                }
+            }
+        }, 1500);
+
+        // Auto-fireworks at intervals
+        setInterval(() => {
+            if (countdownActive && Math.random() > 0.6 && fireworks.length < 8) {
+                const randomX = random(100, cw - 100);
+                const randomY = random(100, ch/2);
+                const type = getRandomFireworkType();
+                createFirework(cw/2, ch, randomX, randomY, type);
+            }
+        }, 2000);
+
+        // Start Animation Loop
+        loop();
+
+        // Launch occasional special fireworks
+        setInterval(() => {
+            if (countdownActive && Math.random() > 0.8) {
+                const randomX = random(100, cw - 100);
+                const randomY = random(100, ch/2);
+                createFirework(cw/2, ch, randomX, randomY, FIREWORK_TYPES.MULTI);
+            }
+        }, 5000);
+
+    </script>
+</body>
+</html>
